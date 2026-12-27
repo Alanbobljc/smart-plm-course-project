@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2c">
+  <title>智造产品协同云枢 V1.1 · 产品协同工作台</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17243a;
+      --muted: #78859a;
+      --line: #e7ebf1;
+      --paper: #fff;
+      --canvas: #f4f6f9;
+      --navy: #101b2c;
+      --blue: #4268e8;
+      --blue-soft: #edf1ff;
+      --green: #16866c;
+      --amber: #bf7a17;
+      --red: #c54b58;
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-size: 14px; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { display: flex; flex-direction: column; padding: 24px 16px; background: var(--navy); color: #d3dbea; }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 10px 28px; }
+    .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; background: #4268e8; color: #fff; font-weight: 800; }
+    .brand strong { display: block; color: #fff; font-size: 15px; letter-spacing: .3px; }
+    .brand small { display: block; margin-top: 4px; color: #92a1b9; font-size: 11px; }
+    .nav-label { padding: 14px 12px 8px; color: #77869d; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; }
+    .nav-button { display: flex; width: 100%; align-items: center; gap: 12px; padding: 11px 12px; border: 0; border-radius: 9px; background: transparent; color: #aebbd0; text-align: left; }
+    .nav-button:hover, .nav-button.active { background: #202e43; color: #fff; }
+    .nav-icon { display: inline-grid; width: 20px; place-items: center; color: #9eb4ef; font-size: 16px; }
+    .sidebar-note { margin-top: auto; padding: 14px; border: 1px solid #29374b; border-radius: 11px; color: #aebbd0; font-size: 12px; line-height: 1.6; }
+    .sidebar-note strong { color: #fff; }
+    main { min-width: 0; }
+    .topbar { display: flex; min-height: 72px; align-items: center; justify-content: space-between; gap: 14px; padding: 0 34px; border-bottom: 1px solid var(--line); background: var(--paper); }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .crumb strong { color: var(--ink); font-weight: 600; }
+    .top-actions, .toolbar, .inline-actions { display: flex; align-items: center; gap: 9px; }
+    .user-chip { display: flex; align-items: center; gap: 9px; margin-left: 8px; color: #46536a; font-size: 12px; }
+    .avatar { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; background: #e7edff; color: #4268e8; font-weight: 700; }
+    .content { max-width: 1440px; margin: auto; padding: 30px 34px 46px; }
+    .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: 24px; letter-spacing: -.5px; }
+    .subtitle { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    .button { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 7px; padding: 0 13px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: #42506a; font-size: 12px; font-weight: 600; }
+    .button:hover { border-color: #bdc9dc; background: #f9faff; }
+    .button.primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .button.primary:hover { background: #3156d3; }
+    .button.danger { color: var(--red); }
+    .button.small { min-height: 29px; padding: 0 9px; font-size: 11px; }
+    .button:disabled { cursor: not-allowed; opacity: .48; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-card, .panel { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+    .stat-card { padding: 17px 18px; }
+    .stat-label { color: var(--muted); font-size: 12px; }
+    .stat-value { display: flex; align-items: baseline; gap: 8px; margin-top: 12px; font-size: 27px; font-weight: 700; letter-spacing: -.7px; }
+    .stat-hint { color: #94a0b2; font-size: 11px; font-weight: 400; letter-spacing: 0; }
+    .panel { overflow: hidden; }
+    .panel-header { display: flex; min-height: 60px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 18px; border-bottom: 1px solid var(--line); }
+    .panel-title { font-size: 14px; font-weight: 700; }
+    .panel-subtitle { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, .9fr); gap: 16px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 11px 16px; background: #fafbfd; color: #8490a2; font-size: 10px; font-weight: 700; letter-spacing: .35px; white-space: nowrap; }
+    td { padding: 13px 16px; border-top: 1px solid #eff1f5; color: #43516a; font-size: 12px; white-space: nowrap; }
+    tbody tr:hover { background: #fbfcff; }
+    .mono { color: #69768c; font-family: Consolas, monospace; font-size: 11px; }
+    .product-name { color: var(--ink); font-weight: 650; }
+    .status { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 20px; background: #f1f3f6; color: #677286; font-size: 10px; }
+    .status::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; content: ""; }
+    .status.released, .status.approved { background: #eaf6f2; color: var(--green); }
+    .status.review, .status.submitted { background: #fff5e7; color: var(--amber); }
+    .status.rejected { background: #fff0f1; color: var(--red); }
+    .status.draft { background: #f1f3f6; color: #677286; }
+    .activity-list { padding: 4px 18px 12px; }
+    .activity { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid #eff1f5; }
+    .activity:last-child { border-bottom: 0; }
+    .activity-dot { width: 8px; height: 8px; flex: 0 0 8px; margin-top: 5px; border-radius: 50%; background: #6684ee; }
+    .activity-body { color: #46536a; font-size: 12px; line-height: 1.55; }
+    .activity-body strong { color: var(--ink); }
+    .activity-time { margin-top: 4px; color: #a0a9b7; font-size: 10px; }
+    .empty-state { padding: 30px 15px; color: var(--muted); text-align: center; font-size: 12px; }
+    .workspace-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .product-list { max-height: 590px; overflow: auto; }
+    .product-item { display: block; width: 100%; padding: 14px 16px; border: 0; border-bottom: 1px solid #eff1f5; background: #fff; text-align: left; }
+    .product-item:hover, .product-item.selected { background: #f5f7ff; }
+    .product-item.selected { box-shadow: inset 3px 0 var(--blue); }
+    .product-item strong { display: block; margin-bottom: 6px; color: var(--ink); font-size: 12px; }
+    .product-item span { color: var(--muted); font-size: 10px; }
+    .detail-meta { display: flex; flex-wrap: wrap; gap: 18px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+    .meta-cell span { display: block; color: var(--muted); font-size: 10px; }
+    .meta-cell strong { display: block; margin-top: 5px; color: #35425a; font-size: 12px; }
+    .search { width: 190px; min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; outline: 0; color: var(--ink); font-size: 11px; }
+    .search:focus, input:focus, select:focus, textarea:focus { border-color: #91a5f2; outline: 3px solid #e8edff; }
+    .list-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .change-card { display: grid; grid-template-columns: minmax(160px, .9fr) minmax(180px, 1.3fr) minmax(100px, .6fr) minmax(120px, .7fr) auto; align-items: center; gap: 12px; padding: 15px 18px; border-bottom: 1px solid #eff1f5; }
+    .change-card:last-child { border-bottom: 0; }
+    .change-title { color: var(--ink); font-size: 12px; font-weight: 650; }
+    .change-reason { margin-top: 4px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .change-product { color: #59667b; font-size: 11px; }
+    .bom-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .bom-impact { grid-column: 1 / -1; color: var(--muted); font-size: 10px; }
+    .print-heading { display: none; }
+    @media print {
+      @page { margin: 16mm; }
+      body * { visibility: hidden; }
+      #bom-print-area, #bom-print-area * { visibility: visible; }
+      #bom-print-area { position: absolute; inset: 0; width: 100%; }
+      #bom-print-area .no-print { display: none; }
+      #bom-print-area .print-heading { display: block; margin-bottom: 16px; }
+      #bom-print-area table { border-collapse: collapse; }
+      #bom-print-area th, #bom-print-area td { border: 1px solid #777; padding: 7px; color: #111; font-size: 10pt; }
+      #bom-print-area th { background: #eee !important; }
+    }
+    dialog { width: min(520px, calc(100% - 28px)); max-height: calc(100% - 28px); padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 22px 70px #14203930; }
+    dialog::backdrop { background: #101b2c88; backdrop-filter: blur(2px); }
+    .dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+    .dialog-header h2 { margin: 0; font-size: 16px; }
+    .icon-button { width: 30px; height: 30px; border: 0; border-radius: 7px; background: #f4f6f9; color: #657187; font-size: 17px; }
+    .form { display: grid; gap: 13px; padding: 18px 20px; }
+    .field label { display: block; margin-bottom: 6px; color: #56637a; font-size: 11px; font-weight: 650; }
+    .field input, .field select, .field textarea { width: 100%; min-height: 37px; padding: 8px 10px; border: 1px solid #dfe4ec; border-radius: 7px; background: white; color: var(--ink); font-size: 12px; }
+    .field textarea { min-height: 76px; resize: vertical; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 5; max-width: min(390px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 9px; background: #17243a; box-shadow: 0 8px 26px #1420392b; color: #fff; font-size: 12px; opacity: 0; pointer-events: none; transform: translateY(8px); transition: .2s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .muted { color: var(--muted); }
+    @media (max-width: 1050px) {
+      .app { grid-template-columns: 210px minmax(0,1fr); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .change-card { grid-template-columns: 1fr 1.3fr 1fr; }
+    }
+    @media (max-width: 720px) {
+      .app { display: block; }
+      .sidebar { padding: 12px; }
+      .brand { padding: 0 6px 12px; }
+      .sidebar .nav-label, .sidebar-note { display: none; }
+      .sidebar nav { display: flex; gap: 5px; overflow-x: auto; }
+      .nav-button { width: auto; flex: 0 0 auto; padding: 9px 10px; font-size: 11px; }
+      .topbar { min-height: 58px; padding: 0 16px; }
+      .user-name { display: none; }
+      .content { padding: 22px 14px 34px; }
+      .page-heading { align-items: flex-start; }
+      .stats { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
+      .stat-card { padding: 14px; }
+      .stat-value { font-size: 23px; }
+      .workspace-grid { grid-template-columns: 1fr; }
+      .product-list { display: flex; max-height: none; overflow-x: auto; }
+      .product-item { min-width: 180px; border-right: 1px solid #eff1f5; }
+      .panel-header { padding: 0 13px; }
+      .change-card { grid-template-columns: 1fr 1fr; padding: 13px; }
+      .change-card .inline-actions { grid-column: 1 / -1; }
+      .search { width: 140px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div><strong>智造产品协同云枢</strong><small>PRODUCT COLLABORATION · V1.1</small></div>
+      </div>
+      <div class="nav-label">工作空间</div>
+      <nav aria-label="主导航">
+        <button class="nav-button active" data-page="overview"><span class="nav-icon">▦</span>工作概览</button>
+        <button class="nav-button" data-page="products"><span class="nav-icon">▤</span>产品与 BOM</button>
+        <button class="nav-button" data-page="changes"><span class="nav-icon">⟳</span>工程变更</button>
+      </nav>
+      <div class="nav-label">数据管理</div>
+      <nav aria-label="数据管理">
+        <button class="nav-button" id="export-button"><span class="nav-icon">⇩</span>导出数据</button>
+        <button class="nav-button" id="reset-button"><span class="nav-icon">↻</span>恢复演示数据</button>
+      </nav>
+      <div class="sidebar-note"><strong>本地演示模式 V1.1</strong><br>数据保存在当前浏览器。支持应用数据 JSON 备份及 BOM CSV 导入、导出。</div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div class="crumb">产品生命周期管理 <span class="muted">/</span> <strong id="breadcrumb">工作概览</strong></div>
+        <div class="top-actions">
+          <span class="muted" id="date-label"></span>
+          <div class="user-chip"><span class="avatar">智</span><span class="user-name">智能制造演示用户</span></div>
+        </div>
+      </header>
+      <section class="content" id="view"></section>
+    </main>
+  </div>
+
+  <dialog id="product-dialog">
+    <div class="dialog-header"><h2>新建产品</h2><button class="icon-button" data-close="product-dialog" aria-label="关闭">×</button></div>
+    <form class="form" id="product-form">
+      <div class="field"><label for="product-code">产品编号 *</label><input id="product-code" name="code" required maxlength="30" placeholder="例如：PRD-1004"></div>
+      <div class="field"><label for="product-name">产品名称 *</label><input id="product-name" name="name" required maxlength="60" placeholder="例如：智能装配工作站"></div>
+      <div class="field"><label for="product-category">产品类别</label><input id="product-category" name="category" maxlength="30" placeholder="例如：智能装备"></div>
+      <div class="field"><label for="product-owner">负责人</label><input id="product-owner" name="owner" maxlength="30" placeholder="例如：产品工程组"></div>
+      <div class="form-actions"><button type="button" class="button" data-close="product-dialog">取消</button><button class="button primary" type="submit">创建产品</button></div>
+    </form>
+  </dialog>
+  <dialog id="component-dialog">
+    <div class="dialog-header"><h2>添加 BOM 物料</h2><button class="icon-button" data-close="component-dialog" aria-label="关闭">×</button></div>
+    <form class="form" id="component-form">
+      <div class="field"><label for="component-code">物料编号 *</label><input id="component-code" name="code" required maxlength="30" placeholder="例如：MAT-2006"></div>
+      <div class="field"><label for="component-name">物料名称 *</label><input id="component-name" name="name" required maxlength="60" placeholder="例如：伺服驱动器"></div>
+      <div class="field"><label for="component-spec">规格型号</label><input id="component-spec" name="spec" maxlength="50" placeholder="例如：750W / EtherCAT"></div>
+      <div class="field"><label for="component-quantity">单机用量 *</label><input id="component-quantity" name="quantity" required type="number" min="0.001" step="0.001" value="1"></div>
+      <div class="field"><label for="component-unit">单位</label><select id="component-unit" name="unit"><option>件</option><option>套</option><option>个</option><option>米</option><option>千克</option></select></div>
+      <div class="form-actions"><button type="button" class="button" data-close="component-dialog">取消</button><button class="button primary" type="submit">添加物料</button></div>
+    </form>
+  </dialog>
+  <dialog id="change-dialog">
+    <div class="dialog-header"><h2>新建工程变更</h2><button class="icon-button" data-close="change-dialog" aria-label="关闭">×</button></div>
+    <form class="form" id="change-form">
+      <div class="field"><label for="change-product">关联产品 *</label><select id="change-product" name="productId" required></select></div>
+      <div class="field"><label for="change-component">受影响物料（可选）</label><select id="change-component" name="affectedComponentCode"><option value="">暂不指定物料</option></select></div>
+      <div class="field"><label for="change-title">变更标题 *</label><input id="change-title" name="title" required maxlength="80" placeholder="例如：升级主轴驱动器型号"></div>
+      <div class="field"><label for="change-reason">变更原因 *</label><textarea id="change-reason" name="reason" required maxlength="500" placeholder="说明变更背景、影响范围或预期效果"></textarea></div>
+      <div class="form-actions"><button type="button" class="button" data-close="change-dialog">取消</button><button class="button primary" type="submit">创建变更单</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "smart-plm-lite-v1";
+      const seed = {
+        products: [
+          { id: "p1", code: "PRD-1001", name: "智能装配工作站", category: "智能装备", owner: "产品工程组", revision: "A.2", status: "已发布", updatedAt: "2026-11-12", components: [
+            { id: "c1", code: "MAT-2001", name: "六轴协作机器人", spec: "CR10A / 10 kg", quantity: 1, unit: "台" },
+            { id: "c2", code: "MAT-2002", name: "视觉定位相机", spec: "MV-CS060-10GC", quantity: 2, unit: "台" },
+            { id: "c3", code: "MAT-2003", name: "工业控制器", spec: "IPC-610L / i7", quantity: 1, unit: "台" },
+            { id: "c4", code: "MAT-2004", name: "安全光栅", spec: "S4B / 1200 mm", quantity: 2, unit: "套" }
+          ] },
+          { id: "p2", code: "PRD-1002", name: "柔性输送单元", category: "物流装备", owner: "自动化组", revision: "B.0", status: "已发布", updatedAt: "2026-11-10", components: [
+            { id: "c5", code: "MAT-2101", name: "伺服电机", spec: "750W / 带抱闸", quantity: 2, unit: "台" },
+            { id: "c6", code: "MAT-2102", name: "滚筒输送线", spec: "L=1800 mm", quantity: 1, unit: "套" },
+            { id: "c7", code: "MAT-2103", name: "光电传感器", spec: "E3Z-D61", quantity: 4, unit: "个" }
+          ] },
+          { id: "p3", code: "PRD-1003", name: "智能检测终端", category: "检测设备", owner: "产品工程组", revision: "A.0", status: "设计中", updatedAt: "2026-11-08", components: [
+            { id: "c8", code: "MAT-2201", name: "激光位移传感器", spec: "LK-G3001", quantity: 1, unit: "台" },
+            { id: "c9", code: "MAT-2202", name: "嵌入式工控机", spec: "无风扇 / i5", quantity: 1, unit: "台" }
+          ] }
+        ],
+        changes: [
+          { id: "ECR-2026-003", productId: "p1", title: "优化视觉相机安装位置", reason: "改善特定工件姿态下的识别稳定性。", status: "评审中", createdAt: "2026-11-12" },
+          { id: "ECR-2026-002", productId: "p2", title: "输送线驱动方式调整", reason: "提高线体运行节拍并便于分段维护。", status: "已批准", createdAt: "2026-11-09" }
+        ],
+        activities: [
+          { text: "创建了产品 <strong>智能装配工作站</strong> 的演示 BOM", time: "2026-11-12 14:30" },
+          { text: "工程变更 <strong>ECR-2026-003</strong> 已提交评审", time: "2026-11-12 10:15" },
+          { text: "产品 <strong>柔性输送单元</strong> 版本更新为 B.0", time: "2026-11-10 16:40" }
+        ]
+      };
+      const pageNames = { overview: "工作概览", products: "产品与 BOM", changes: "工程变更" };
+      let state = loadState();
+      let activePage = "overview";
+      let selectedProductId = state.products[0]?.id || null;
+      let toastTimer;
+
+      function clone(value) { return JSON.parse(JSON.stringify(value)); }
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return clone(seed);
+          const parsed = JSON.parse(saved);
+          if (!parsed || !Array.isArray(parsed.products) || !Array.isArray(parsed.changes) || !Array.isArray(parsed.activities)) throw new Error("数据结构不匹配");
+          return parsed;
+        } catch (error) {
+          console.error("读取本地演示数据失败：", error);
+          return clone(seed);
+        }
+      }
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          return true;
+        } catch (error) {
+          console.error("保存本地演示数据失败：", error);
+          notify("保存失败：浏览器存储空间不可用，请先导出数据备份。");
+          return false;
+        }
+      }
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+      }
+      function statusClass(status) {
+        return ({ "已发布": "released", "已批准": "approved", "评审中": "review", "已提交": "submitted", "已驳回": "rejected", "草稿": "draft", "设计中": "draft" })[status] || "draft";
+      }
+      function badge(status) { return `<span class="status ${statusClass(status)}">${escapeHtml(status)}</span>`; }
+      function notify(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+      }
+      function today() { return new Date().toISOString().slice(0, 10); }
+      function addActivity(text) {
+        state.activities.unshift({ text: escapeHtml(text), time: new Date().toLocaleString("zh-CN", { hour12: false }) });
+        state.activities = state.activities.slice(0, 12);
+      }
+      function commit(message) {
+        if (persist()) {
+          render();
+          if (message) notify(message);
+        }
+      }
+      function render() {
+        document.getElementById("breadcrumb").textContent = pageNames[activePage];
+        document.querySelectorAll(".nav-button[data-page]").forEach(button => button.classList.toggle("active", button.dataset.page === activePage));
+        const view = document.getElementById("view");
+        if (activePage === "overview") view.innerHTML = renderOverview();
+        if (activePage === "products") view.innerHTML = renderProducts();
+        if (activePage === "changes") view.innerHTML = renderChanges();
+      }
+      function renderHeading(title, subtitle, action = "") {
+        return `<div class="page-heading"><div><h1>${title}</h1><p class="subtitle">${subtitle}</p></div>${action}</div>`;
+      }
+      function renderOverview() {
+        const componentCount = state.products.reduce((sum, product) => sum + product.components.length, 0);
+        const pending = state.changes.filter(change => change.status === "评审中" || change.status === "已提交").length;
+        const recentProducts = [...state.products].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 5);
+        const activities = state.activities.slice(0, 5);
+        return `${renderHeading("工作概览", "产品数据、物料清单与工程变更的统一演示工作台。", '<button class="button primary" data-action="new-product">＋ 新建产品</button>')}
+          <div class="stats">
+            <div class="stat-card"><div class="stat-label">产品总数</div><div class="stat-value">${state.products.length}<span class="stat-hint">个产品</span></div></div>
+            <div class="stat-card"><div class="stat-label">BOM 物料行</div><div class="stat-value">${componentCount}<span class="stat-hint">条记录</span></div></div>
+            <div class="stat-card"><div class="stat-label">工程变更单</div><div class="stat-value">${state.changes.length}<span class="stat-hint">张变更单</span></div></div>
+            <div class="stat-card"><div class="stat-label">待评审变更</div><div class="stat-value">${pending}<span class="stat-hint">项待处理</span></div></div>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel"><div class="panel-header"><div><div class="panel-title">最近更新的产品</div><div class="panel-subtitle">产品主数据与当前版本状态</div></div><button class="button small" data-page="products">查看全部</button></div>
+              <div class="table-wrap"><table><thead><tr><th>产品编号 / 名称</th><th>版本</th><th>状态</th><th>更新时间</th></tr></thead><tbody>
+              ${recentProducts.length ? recentProducts.map(product => `<tr><td><span class="mono">${escapeHtml(product.code)}</span><br><span class="product-name">${escapeHtml(product.name)}</span></td><td>${escapeHtml(product.revision)}</td><td>${badge(product.status)}</td><td>${escapeHtml(product.updatedAt)}</td></tr>`).join("") : '<tr><td colspan="4" class="empty-state">尚无产品，请先创建产品。</td></tr>'}
+              </tbody></table></div>
+            </section>
+            <section class="panel"><div class="panel-header"><div><div class="panel-title">最近动态</div><div class="panel-subtitle">记录关键操作与工程变更</div></div></div>
+              <div class="activity-list">${activities.length ? activities.map(item => `<div class="activity"><span class="activity-dot"></span><div class="activity-body">${item.text}<div class="activity-time">${escapeHtml(item.time)}</div></div></div>`).join("") : '<div class="empty-state">暂无动态记录</div>'}</div>
+            </section>
+          </div>`;
+      }
+      function renderProducts() {
+        const selected = state.products.find(product => product.id === selectedProductId) || state.products[0];
+        if (selected && selected.id !== selectedProductId) selectedProductId = selected.id;
+        const action = '<button class="button primary" data-action="new-product">＋ 新建产品</button>';
+        return `${renderHeading("产品与 BOM", "维护产品主数据及其物料清单，变更记录可在工程变更模块跟踪。", action)}
+          <div class="workspace-grid">
+            <section class="panel"><div class="panel-header"><div><div class="panel-title">产品列表</div><div class="panel-subtitle">${state.products.length} 个产品</div></div></div>
+              <div class="product-list">${state.products.length ? state.products.map(product => `<button class="product-item ${selected && product.id === selected.id ? "selected" : ""}" data-select-product="${escapeHtml(product.id)}"><strong>${escapeHtml(product.name)}</strong><span>${escapeHtml(product.code)} · ${escapeHtml(product.revision)}</span></button>`).join("") : '<div class="empty-state">暂无产品，点击“新建产品”开始。</div>'}</div>
+            </section>
+            <section class="panel">${selected ? renderProductDetail(selected) : '<div class="empty-state">请先创建或选择一个产品。</div>'}</section>
+          </div>`;
+      }
+      function renderProductDetail(product) {
+        const rows = product.components.map((component, index) => `<tr><td class="mono">${escapeHtml(component.code)}</td><td><span class="product-name">${escapeHtml(component.name)}</span></td><td>${escapeHtml(component.spec || "—")}</td><td>${escapeHtml(component.quantity)}</td><td>${escapeHtml(component.unit)}</td><td><button class="button small danger" data-remove-component="${escapeHtml(component.id)}" aria-label="删除 ${escapeHtml(component.name)}">删除</button></td></tr>`).join("");
+        return `<div class="panel-header"><div><div class="panel-title">${escapeHtml(product.name)}</div><div class="panel-subtitle">${escapeHtml(product.code)} · ${escapeHtml(product.category || "未分类")}</div></div><div class="toolbar">${badge(product.status)}</div></div>
+          <div class="detail-meta"><div class="meta-cell"><span>当前版本</span><strong>${escapeHtml(product.revision)}</strong></div><div class="meta-cell"><span>负责人</span><strong>${escapeHtml(product.owner || "未指定")}</strong></div><div class="meta-cell"><span>更新时间</span><strong>${escapeHtml(product.updatedAt)}</strong></div><div class="meta-cell"><span>BOM 物料行</span><strong>${product.components.length} 项</strong></div></div>
+          <div id="bom-print-area">
+            <div class="print-heading"><h1>${escapeHtml(product.name)} BOM 物料清单</h1><p>${escapeHtml(product.code)} · 版本 ${escapeHtml(product.revision)} · 导出日期 ${today()}</p></div>
+            <div class="panel-header no-print"><div><div class="panel-title">物料清单（BOM）</div><div class="panel-subtitle">当前版本的单层 BOM；可导入/导出 CSV 或打印</div></div>
+              <div class="bom-toolbar"><input class="no-print" id="bom-csv-input" type="file" accept=".csv,text/csv" hidden>
+                <button class="button small" data-action="import-bom">导入 CSV</button><button class="button small" data-action="export-bom">导出 CSV</button>
+                <button class="button small" data-action="print-bom">打印 BOM</button><button class="button primary small" data-action="new-component">＋ 添加物料</button>
+              </div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>物料编号</th><th>物料名称</th><th>规格型号</th><th>单机用量</th><th>单位</th><th class="no-print">操作</th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="empty-state">该产品尚无 BOM 物料，请添加物料。</td></tr>'}</tbody></table></div>
+          </div>`;
+      }
+      function renderChanges() {
+        const productOptions = state.products.map(product => `<option value="${escapeHtml(product.id)}">${escapeHtml(product.code)} · ${escapeHtml(product.name)}</option>`).join("");
+        const cards = [...state.changes].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(change => {
+          const product = state.products.find(item => item.id === change.productId);
+          const impacts = affectedProducts(change);
+          const impactText = change.affectedComponentCode
+            ? `物料 ${escapeHtml(change.affectedComponentCode)}：直接出现在 ${impacts.length} 个产品的 BOM 中，共 ${impacts.reduce((sum, item) => sum + item.count, 0)} 行`
+            : "未指定受影响物料，暂不生成 BOM 使用范围分析";
+          const actions = change.status === "评审中" || change.status === "已提交"
+            ? `<div class="inline-actions"><button class="button small" data-change-status="已驳回" data-change-id="${escapeHtml(change.id)}">驳回</button><button class="button small primary" data-change-status="已批准" data-change-id="${escapeHtml(change.id)}">批准</button></div>`
+            : `<span class="muted">—</span>`;
+          return `<div class="change-card"><div><div class="change-title">${escapeHtml(change.id)}</div><div class="change-reason">${escapeHtml(change.title)}</div></div><div class="change-product">${escapeHtml(product ? product.name : "产品已删除")}<div class="change-reason">${escapeHtml(change.reason)}</div></div><div>${badge(change.status)}</div><div class="muted">${escapeHtml(change.createdAt)}</div>${actions}<div class="bom-impact">${impactText}</div></div>`;
+        }).join("");
+        return `${renderHeading("工程变更", "记录产品变更原因并跟踪评审状态，形成可追溯的变更闭环。", '<button class="button primary" data-action="new-change">＋ 新建变更</button>')}
+          <section class="panel"><div class="panel-header"><div><div class="panel-title">工程变更单</div><div class="panel-subtitle">草稿创建 → 评审中 → 已批准 / 已驳回</div></div><span class="muted">${state.changes.length} 条记录</span></div>
+          ${cards || '<div class="empty-state">暂无工程变更单，请创建一条记录。</div>'}</section>
+          <p class="subtitle">原型说明：批准/驳回操作仅更新变更单状态，不会自动修改产品 BOM 或生成新版本。</p>
+          <select id="hidden-product-options" hidden>${productOptions}</select>`;
+      }
+      function openDialog(id) {
+        if (id === "change-dialog") {
+          if (!state.products.length) { notify("请先创建产品，再登记工程变更。"); return; }
+          const select = document.getElementById("change-product");
+          select.innerHTML = state.products.map(product => `<option value="${escapeHtml(product.id)}">${escapeHtml(product.code)} · ${escapeHtml(product.name)}</option>`).join("");
+          populateChangeComponents();
+        }
+        document.getElementById(id).showModal();
+      }
+      function closeDialog(id) { document.getElementById(id).close(); }
+      function nextChangeId() {
+        const latest = state.changes.reduce((max, change) => Math.max(max, Number(change.id.match(/ECR-\d{4}-(\d+)/)?.[1] || 0)), 0);
+        return `ECR-${new Date().getFullYear()}-${String(latest + 1).padStart(3, "0")}`;
+      }
+      function populateChangeComponents() {
+        const product = state.products.find(item => item.id === document.getElementById("change-product").value);
+        const select = document.getElementById("change-component");
+        select.innerHTML = '<option value="">暂不指定物料</option>' + (product ? product.components.map(component =>
+          `<option value="${escapeHtml(component.code)}">${escapeHtml(component.code)} · ${escapeHtml(component.name)}</option>`
+        ).join("") : "");
+      }
+      function affectedProducts(change) {
+        if (!change.affectedComponentCode) return [];
+        const code = change.affectedComponentCode.toLowerCase();
+        return state.products.map(product => ({
+          product,
+          count: product.components.filter(component => component.code.toLowerCase() === code).length
+        })).filter(item => item.count > 0);
+      }
+      function csvCell(value) {
+        const text = String(value ?? "");
+        return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+      }
+      function parseCsv(text) {
+        const rows = [];
+        let row = [];
+        let cell = "";
+        let quoted = false;
+        const source = text.replace(/^\uFEFF/, "");
+        for (let index = 0; index < source.length; index += 1) {
+          const char = source[index];
+          if (quoted) {
+            if (char === '"' && source[index + 1] === '"') { cell += '"'; index += 1; }
+            else if (char === '"') quoted = false;
+            else cell += char;
+          } else if (char === '"' && cell.length === 0) quoted = true;
+          else if (char === ",") { row.push(cell); cell = ""; }
+          else if (char === "\n" || char === "\r") {
+            if (char === "\r" && source[index + 1] === "\n") index += 1;
+            row.push(cell);
+            if (row.some(value => value.trim())) rows.push(row);
+            row = [];
+            cell = "";
+          } else cell += char;
+        }
+        if (quoted) throw new Error("CSV 文件包含未闭合的引号。");
+        row.push(cell);
+        if (row.some(value => value.trim())) rows.push(row);
+        return rows;
+      }
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      async function importBomFile(file, targetProductId) {
+        const product = state.products.find(item => item.id === targetProductId);
+        if (!product) throw new Error("导入目标产品已不存在，请重新选择产品。");
+        const rows = parseCsv(await file.text());
+        const expectedHeader = ["物料编号", "物料名称", "规格型号", "单机用量", "单位"];
+        if (!rows.length || rows[0].map(value => value.trim()).join("|") !== expectedHeader.join("|")) {
+          throw new Error("CSV 表头不正确。请使用：物料编号,物料名称,规格型号,单机用量,单位。");
+        }
+        if (rows.length === 1) throw new Error("CSV 中没有可导入的物料行。");
+        const seen = new Set(product.components.map(component => component.code.trim().toLowerCase()));
+        const imported = rows.slice(1).map((cells, index) => {
+          const line = index + 2;
+          if (cells.length !== expectedHeader.length) throw new Error(`第 ${line} 行列数不正确。`);
+          const [rawCode, rawName, rawSpec, rawQuantity, rawUnit] = cells.map(value => value.trim());
+          const code = rawCode;
+          const name = rawName;
+          const quantity = Number(rawQuantity);
+          if (!code || !name) throw new Error(`第 ${line} 行物料编号和名称不能为空。`);
+          if (code.length > 30 || name.length > 60 || rawSpec.length > 50) throw new Error(`第 ${line} 行编号、名称或规格超过字段长度限制。`);
+          const scaledQuantity = quantity * 1000;
+          if (!Number.isFinite(quantity) || quantity < 0.001 || Math.abs(scaledQuantity - Math.round(scaledQuantity)) > 1e-8) {
+            throw new Error(`第 ${line} 行单机用量必须不小于 0.001，且最多保留三位小数。`);
+          }
+          const normalizedCode = code.toLowerCase();
+          if (seen.has(normalizedCode)) throw new Error(`第 ${line} 行物料编号重复：${code}`);
+          seen.add(normalizedCode);
+          return { id: `c-${crypto.randomUUID()}`, code, name, spec: rawSpec, quantity, unit: rawUnit || "件" };
+        });
+        product.components.push(...imported);
+        product.updatedAt = today();
+        addActivity(`通过 CSV 为 ${product.name} 导入了 ${imported.length} 条 BOM 物料`);
+        commit(`已导入 ${imported.length} 条 BOM 物料。`);
+      }
+      function handleClick(event) {
+        const nav = event.target.closest("[data-page]");
+        if (nav) { activePage = nav.dataset.page; render(); return; }
+        const action = event.target.closest("[data-action]");
+        if (action) {
+          if (action.dataset.action === "new-product") openDialog("product-dialog");
+          if (action.dataset.action === "new-component") {
+            if (!state.products.some(product => product.id === selectedProductId)) { notify("请先创建并选择产品。"); return; }
+            openDialog("component-dialog");
+          }
+          if (action.dataset.action === "new-change") openDialog("change-dialog");
+          if (action.dataset.action === "import-bom") document.getElementById("bom-csv-input").click();
+          if (action.dataset.action === "export-bom") {
+            const product = state.products.find(item => item.id === selectedProductId);
+            if (!product) { notify("请先选择产品，再导出 BOM。"); return; }
+            const lines = [["物料编号", "物料名称", "规格型号", "单机用量", "单位"], ...product.components.map(component =>
+              [component.code, component.name, component.spec, component.quantity, component.unit]
+            )].map(line => line.map(csvCell).join(",")).join("\r\n");
+            downloadBlob(new Blob(["\uFEFF", lines], { type: "text/csv;charset=utf-8" }), `${product.code}-BOM-${today()}.csv`);
+            notify("当前产品 BOM 已导出为 CSV。");
+          }
+          if (action.dataset.action === "print-bom") {
+            if (!state.products.some(product => product.id === selectedProductId)) { notify("请先选择产品，再打印 BOM。"); return; }
+            window.print();
+          }
+          return;
+        }
+        const close = event.target.closest("[data-close]");
+        if (close) { closeDialog(close.dataset.close); return; }
+        const productButton = event.target.closest("[data-select-product]");
+        if (productButton) { selectedProductId = productButton.dataset.selectProduct; render(); return; }
+        const remove = event.target.closest("[data-remove-component]");
+        if (remove) {
+          const product = state.products.find(item => item.id === selectedProductId);
+          const component = product?.components.find(item => item.id === remove.dataset.removeComponent);
+          if (!component || !product) return;
+          if (!confirm(`确定从 ${product.name} 的 BOM 中删除“${component.name}”吗？`)) return;
+          product.components = product.components.filter(item => item.id !== component.id);
+          product.updatedAt = today();
+          addActivity(`从 ${product.name} 的 BOM 删除了物料 ${component.name}`);
+          commit("BOM 物料已删除。");
+          return;
+        }
+        const statusButton = event.target.closest("[data-change-status]");
+        if (statusButton) {
+          const change = state.changes.find(item => item.id === statusButton.dataset.changeId);
+          if (!change || (change.status !== "评审中" && change.status !== "已提交")) return;
+          change.status = statusButton.dataset.changeStatus;
+          addActivity(`工程变更 ${change.id} 已${change.status === "已批准" ? "批准" : "驳回"}`);
+          commit(`变更单状态已更新为“${change.status}”。`);
+        }
+      }
+      document.addEventListener("click", handleClick);
+      document.getElementById("product-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const code = String(data.get("code")).trim();
+        const name = String(data.get("name")).trim();
+        if (!code || !name) { notify("产品编号和产品名称不能为空。"); return; }
+        if (state.products.some(product => product.code.toLowerCase() === code.toLowerCase())) { notify("该产品编号已存在，请使用唯一编号。"); return; }
+        const product = { id: `p-${crypto.randomUUID()}`, code, name, category: String(data.get("category")).trim() || "未分类", owner: String(data.get("owner")).trim() || "未指定", revision: "A.0", status: "设计中", updatedAt: today(), components: [] };
+        state.products.unshift(product);
+        selectedProductId = product.id;
+        addActivity(`创建了产品 ${product.name}`);
+        closeDialog("product-dialog");
+        event.currentTarget.reset();
+        activePage = "products";
+        commit("产品已创建。");
+      });
+      document.getElementById("component-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const product = state.products.find(item => item.id === selectedProductId);
+        if (!product) { notify("未找到所选产品，请重新选择。"); return; }
+        const data = new FormData(event.currentTarget);
+        const code = String(data.get("code")).trim();
+        const name = String(data.get("name")).trim();
+        if (!code || !name) { notify("物料编号和物料名称不能为空。"); return; }
+        if (product.components.some(component => component.code.toLowerCase() === code.toLowerCase())) { notify("该产品中已存在此物料编号。"); return; }
+        product.components.push({ id: `c-${crypto.randomUUID()}`, code, name, spec: String(data.get("spec")).trim(), quantity: Number(data.get("quantity")), unit: String(data.get("unit")) });
+        product.updatedAt = today();
+        addActivity(`为 ${product.name} 添加了 BOM 物料 ${String(data.get("name")).trim()}`);
+        closeDialog("component-dialog");
+        event.currentTarget.reset();
+        commit("BOM 物料已添加。");
+      });
+      document.getElementById("change-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const title = String(data.get("title")).trim();
+        const reason = String(data.get("reason")).trim();
+        if (!title || !reason) { notify("变更标题和原因不能为空。"); return; }
+        const change = { id: nextChangeId(), productId: String(data.get("productId")), affectedComponentCode: String(data.get("affectedComponentCode") || ""), title, reason, status: "评审中", createdAt: today() };
+        state.changes.unshift(change);
+        const product = state.products.find(item => item.id === change.productId);
+        addActivity(`工程变更 ${change.id} 已提交评审：${change.title}`);
+        closeDialog("change-dialog");
+        event.currentTarget.reset();
+        activePage = "changes";
+        commit(`已创建变更单 ${change.id}。`);
+      });
+      document.getElementById("change-product").addEventListener("change", populateChangeComponents);
+      document.addEventListener("change", async event => {
+        const input = event.target.closest("#bom-csv-input");
+        if (!input) return;
+        const file = input.files[0];
+        const targetProductId = selectedProductId;
+        if (!file) return;
+        try {
+          await importBomFile(file, targetProductId);
+        } catch (error) {
+          console.error("导入 BOM CSV 失败：", error);
+          notify(error instanceof Error ? error.message : "导入 BOM CSV 失败，请检查文件内容。");
+        } finally {
+          input.value = "";
+        }
+      });
+      document.getElementById("export-button").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `smart-plm-backup-${today()}.json`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        notify("演示数据已导出为 JSON 文件。");
+      });
+      document.getElementById("reset-button").addEventListener("click", () => {
+        if (!confirm("这会用初始演示数据覆盖当前浏览器中的应用数据，是否继续？")) return;
+        state = clone(seed);
+        selectedProductId = state.products[0]?.id || null;
+        activePage = "overview";
+        commit("已恢复初始演示数据。");
+      });
+      document.querySelectorAll("dialog [data-close]").forEach(button => button.addEventListener("click", () => closeDialog(button.dataset.close)));
+      document.querySelectorAll("dialog").forEach(dialog => dialog.addEventListener("click", event => {
+        if (event.target === dialog) dialog.close();
+      }));
+      document.getElementById("date-label").textContent = new Date().toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric" });
+      render();
+    })();
+  </script>
+</body>
+</html>
