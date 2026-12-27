@@ -1,7 +1,7 @@
 {
   "name": "smart-plm-desktop",
   "productName": "智造产品协同云枢",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "private": true,
   "description": "智造产品协同云枢 PLM 课程项目桌面版",
   "main": "desktop/main.cjs",
