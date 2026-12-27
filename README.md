@@ -1,13 +1,13 @@
 # 智造产品协同云枢
 
-[下载 v2.0 Windows 64 位安装包](https://github.com/Alanbobljc/smart-plm-course-project/releases/download/v2.0/smart-plm-setup-2.0.0-x64.exe) · [查看 v2.0 发布说明](https://github.com/Alanbobljc/smart-plm-course-project/releases/tag/v2.0)
+[下载 v2.0.1 Windows 64 位安装包](https://github.com/Alanbobljc/smart-plm-course-project/releases/download/v2.0.1/smart-plm-setup-2.0.1-x64.exe) · [查看 v2.0.1 发布说明](https://github.com/Alanbobljc/smart-plm-course-project/releases/tag/v2.0.1)
 
 ## 项目管理说明
 
 | 项目信息 | 内容 |
 | --- | --- |
 | 项目类型 | 产品生命周期管理（PLM）课程原型 |
-| 项目版本 | V2.0 |
+| 项目版本 | V2.0.1 |
 | 项目定位 | 面向智能制造产品数据管理的课程演示与流程讲解 |
 | 应用入口 | [`智造产品协同云枢.html`](./智造产品协同云枢.html) |
 | 运行方式 | 直接在现代浏览器打开 HTML，或安装 Windows 64 位桌面版 |
@@ -26,7 +26,7 @@
 
 ## Windows 桌面版
 
-双击 `smart-plm-setup-2.0.0-x64.exe` 安装，通过开始菜单或桌面快捷方式打开「智造产品协同云枢」。安装包内置运行环境，应用可离线使用。安装包未做数字签名，Windows 可能提示发布者未知。
+双击 `smart-plm-setup-2.0.1-x64.exe` 安装，通过开始菜单或桌面快捷方式打开「智造产品协同云枢」。安装包内置运行环境，应用可离线使用。安装包未做数字签名，Windows 可能提示发布者未知。
 
 桌面版首次运行会加载演示数据。浏览器版和桌面版各自保存本地数据，已有的 BOM 可通过 CSV 导出后导入桌面版对应的产品。
 
@@ -60,6 +60,7 @@ npm.cmd run build:win
 - **已完成：** 需求范围定义、单文件浏览器原型、配套需求/设计/开发心得文档及课程报告。
 - **已完成：** V1.1 的 BOM CSV 交换、打印和物料直接使用范围提示；原型级验证记录见设计说明。
 - **已完成：** V2.0 提供 Windows 64 位安装包，桌面版与浏览器版共用应用页面。
+- **已完成：** V2.0.1 重组需求分析、软件设计、AI 辅助开发心得及报告合订本，并更新安装包版本。
 - **后续方向（不属于当前版本验收范围）：** 自动化测试、多级 BOM、产品版本管理、递归变更影响分析；若面向团队或生产使用，需另行设计服务端、权限、审计和备份等能力。
 
 ## 项目管理约定
